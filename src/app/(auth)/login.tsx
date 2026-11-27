@@ -9,19 +9,31 @@ import {
     TextInput,
     View
 } from "react-native"
+import { useLoader } from "../../hooks/useLoader"
+import { loginUser } from "../../services/auth.service"
+import { getAuthErrorMessage } from "../../utils/authErrors"
 
 export default function Login() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
+  const { showLoader, hideLoader } = useLoader()
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password) {
       setError("Please enter your email and password")
       return
     }
     setError("")
-    // Firebase login will be connected in the next step
+
+    try {
+      showLoader()
+      await loginUser(email.trim(), password)
+    } catch (e: any) {
+      setError(getAuthErrorMessage(e.code))
+    } finally {
+      hideLoader()
+    }
   }
 
   return (
@@ -82,7 +94,7 @@ export default function Login() {
           </Pressable>
         </View>
 
-            <Text className="mt-6 text-center text-gray-600">
+        <Text className="mt-6 text-center text-gray-600">
           Don't have an account?{" "}
           <Link href="/register" asChild>
             <Text className="font-bold text-green-700">Sign up</Text>
