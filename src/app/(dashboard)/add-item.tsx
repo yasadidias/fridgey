@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useAuth } from "../../hooks/useAuth"
 import { useLoader } from "../../hooks/useLoader"
-import { addPantryItem } from "../../services/pantry.service"
+import { usePantry } from "../../hooks/usePantry"
 import { PantryCategory } from "../../types/pantry"
 import { formatDisplayDate, toISODate } from "../../utils/expiry"
 
@@ -32,6 +32,7 @@ export default function AddItem() {
   const router = useRouter()
   const { user } = useAuth()
   const { showLoader, hideLoader } = useLoader()
+  const { addItem } = usePantry()
 
   const [name, setName] = useState("")
   const [category, setCategory] = useState<PantryCategory>("Dairy")
@@ -59,7 +60,7 @@ export default function AddItem() {
 
     try {
       showLoader()
-      await addPantryItem({
+      await addItem({
         userId: user.uid,
         name: name.trim(),
         category,
