@@ -1,3 +1,4 @@
+import { Link } from "expo-router"
 import { useState } from "react"
 import {
     KeyboardAvoidingView,
@@ -81,9 +82,11 @@ export default function Login() {
           </Pressable>
         </View>
 
-        <Text className="mt-6 text-center text-gray-600">
+            <Text className="mt-6 text-center text-gray-600">
           Don't have an account?{" "}
-          <Text className="font-bold text-green-700">Sign up</Text>
+          <Link href="/register" asChild>
+            <Text className="font-bold text-green-700">Sign up</Text>
+          </Link>
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>
