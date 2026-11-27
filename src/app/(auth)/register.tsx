@@ -9,14 +9,18 @@ import {
     TextInput,
     View
 } from "react-native"
+import { useLoader } from "../../hooks/useLoader"
+import { registerUser } from "../../services/auth.service"
+import { getAuthErrorMessage } from "../../utils/authErrors"
 
 export default function Register() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [error, setError] = useState("")
+  const { showLoader, hideLoader } = useLoader()
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
       setError("Please enter a valid email address")
       return
@@ -30,7 +34,15 @@ export default function Register() {
       return
     }
     setError("")
-    // Firebase register will be connected in the next step
+
+    try {
+      showLoader()
+      await registerUser(email.trim(), password)
+    } catch (e: any) {
+      setError(getAuthErrorMessage(e.code))
+    } finally {
+      hideLoader()
+    }
   }
 
   return (
