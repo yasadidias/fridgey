@@ -1,5 +1,10 @@
 import { Stack } from "expo-router"
+import { PantryProvider } from "../../context/PantryContext"
 
 export default function DashboardLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />
-}
+  return (
+    <PantryProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </PantryProvider>
+  )
+} 
