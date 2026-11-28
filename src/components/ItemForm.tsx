@@ -3,13 +3,13 @@ import DateTimePicker from "@react-native-community/datetimepicker"
 import { useRouter } from "expo-router"
 import { useState } from "react"
 import {
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    Text,
-    TextInput,
-    View
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useLoader } from "../hooks/useLoader"
@@ -40,13 +40,15 @@ interface Props {
   submitLabel: string
   initialValues?: ItemFormValues
   onSubmit: (values: ItemFormValues) => Promise<void>
+  onDelete?: () => void
 }
 
 export default function ItemForm({
   title,
   submitLabel,
   initialValues,
-  onSubmit
+  onSubmit,
+  onDelete
 }: Props) {
   const router = useRouter()
   const { showLoader, hideLoader } = useLoader()
@@ -222,6 +224,17 @@ export default function ItemForm({
                 {submitLabel}
               </Text>
             </Pressable>
+
+            {onDelete && (
+              <Pressable
+                className="mt-3 items-center rounded-2xl border border-red-200 bg-red-50 py-4 active:bg-red-100"
+                onPress={onDelete}
+              >
+                <Text className="text-base font-bold text-red-600">
+                  Delete item
+                </Text>
+              </Pressable>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

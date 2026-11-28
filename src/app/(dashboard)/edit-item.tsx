@@ -1,12 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router"
-import { Text, View } from "react-native"
+import { Alert, Text, View } from "react-native"
 import ItemForm from "../../components/ItemForm"
+import { useLoader } from "../../hooks/useLoader"
 import { usePantry } from "../../hooks/usePantry"
 
 export default function EditItem() {
   const router = useRouter()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { items, updateItem } = usePantry()
+  const { items, updateItem, removeItem } = usePantry()
+  const { showLoader, hideLoader } = useLoader()
 
   const item = items.find((i) => i.id === id)
 
@@ -16,6 +18,27 @@ export default function EditItem() {
         <Text className="text-gray-600">Item not found</Text>
       </View>
     )
+  }
+
+  const handleDelete = () => {
+    Alert.alert("Delete item", `Remove "${item.name}" from your pantry?`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            showLoader()
+            await removeItem(item.id)
+            router.back()
+          } catch (e) {
+            Alert.alert("Error", "Could not delete the item. Please try again.")
+          } finally {
+            hideLoader()
+          }
+        }
+      }
+    ])
   }
 
   return (
@@ -34,6 +57,7 @@ export default function EditItem() {
         await updateItem(item.id, values)
         router.back()
       }}
+      onDelete={handleDelete}
     />
   )
 }
