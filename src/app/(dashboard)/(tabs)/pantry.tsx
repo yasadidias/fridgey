@@ -1,12 +1,12 @@
 import { Ionicons } from "@expo/vector-icons"
 import { useRouter } from "expo-router"
 import {
-    ActivityIndicator,
-    FlatList,
-    Pressable,
-    RefreshControl,
-    Text,
-    View
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  Text,
+  View
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import PantryItemCard from "../../../components/PantryItemCard"
@@ -41,7 +41,14 @@ export default function Pantry() {
         <FlatList
           data={items}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <PantryItemCard item={item} />}
+          renderItem={({ item }) => (
+            <PantryItemCard
+              item={item}
+              onPress={() =>
+                router.push({ pathname: "/edit-item", params: { id: item.id } })
+              }
+            />
+          )}
           contentContainerClassName="px-6 pb-6"
           refreshControl={
             <RefreshControl
