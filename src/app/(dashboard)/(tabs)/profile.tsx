@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { useAuth } from "../../../hooks/useAuth"
 import { usePantry } from "../../../hooks/usePantry"
 import { logoutUser } from "../../../services/auth.service"
+import { sendTestNotification } from "../../../services/notification.service"
 
 export default function Profile() {
   const { user } = useAuth()
@@ -30,6 +31,25 @@ export default function Profile() {
         }
       }
     ])
+  }
+
+  const handleTestNotification = async () => {
+    try {
+      const ok = await sendTestNotification()
+      if (ok) {
+        Alert.alert(
+          "Test notification scheduled",
+          "You will get a notification in about 5 seconds."
+        )
+      } else {
+        Alert.alert(
+          "Permission needed",
+          "Please allow notifications for Fridgey in your phone settings."
+        )
+      }
+    } catch (e) {
+      Alert.alert("Error", String(e))
+    }
   }
 
   return (
@@ -65,7 +85,17 @@ export default function Profile() {
         </View>
 
         <Pressable
-          className="mt-6 flex-row items-center justify-center rounded-2xl border border-red-200 bg-red-50 py-4 active:bg-red-100"
+          className="mt-4 flex-row items-center justify-center rounded-2xl border border-green-200 bg-white py-4 active:bg-green-50"
+          onPress={handleTestNotification}
+        >
+          <Ionicons name="notifications" size={22} color="#16A34A" />
+          <Text className="ml-2 text-base font-bold text-green-700">
+            Send test notification
+          </Text>
+        </Pressable>
+
+        <Pressable
+          className="mt-3 flex-row items-center justify-center rounded-2xl border border-red-200 bg-red-50 py-4 active:bg-red-100"
           onPress={handleLogout}
         >
           <Ionicons name="log-out-outline" size={22} color="#DC2626" />

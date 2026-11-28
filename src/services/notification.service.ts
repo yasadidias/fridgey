@@ -4,6 +4,7 @@ import { PantryItem } from "../types/pantry"
 import { parseISODate } from "../utils/expiry"
 
 const CHANNEL_ID = "expiry-reminders"
+let channelReady = false
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -14,14 +15,25 @@ Notifications.setNotificationHandler({
   })
 })
 
-export const requestNotificationPermission = async (): Promise<boolean> => {
-  if (Platform.OS === "android") {
+// Android needs a notification channel. If creating it fails we continue
+// without it so that the app never crashes because of notifications.
+const ensureChannel = async () => {
+  if (Platform.OS !== "android" || channelReady) return
+  try {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: "Expiry reminders",
-      importance: Notifications.AndroidImportance.HIGH,
-      lightColor: "#16A34A"
+      importance: Notifications.AndroidImportance.HIGH
     })
+    channelReady = true
+  } catch (e) {
+    console.warn("Could not create notification channel", e)
   }
+}
+
+const channelTrigger = () => (channelReady ? { channelId: CHANNEL_ID } : {})
+
+export const requestNotificationPermission = async (): Promise<boolean> => {
+  await ensureChannel()
 
   const existing = await Notifications.getPermissionsAsync()
   let status = existing.status
@@ -76,7 +88,7 @@ export const rescheduleExpiryReminders = async (items: PantryItem[]) => {
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: when,
-          channelId: CHANNEL_ID
+          ...channelTrigger()
         }
       })
     }
@@ -93,7 +105,7 @@ export const sendTestNotification = async (): Promise<boolean> => {
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: 5,
-      channelId: CHANNEL_ID
+      ...channelTrigger()
     }
   })
   return true

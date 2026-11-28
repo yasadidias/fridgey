@@ -1,17 +1,18 @@
 import {
-    createContext,
-    ReactNode,
-    useCallback,
-    useEffect,
-    useMemo,
-    useState
+  createContext,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState
 } from "react"
 import { useAuth } from "../hooks/useAuth"
+import { rescheduleExpiryReminders } from "../services/notification.service"
 import {
-    addPantryItem,
-    deletePantryItem,
-    getPantryItems,
-    updatePantryItem
+  addPantryItem,
+  deletePantryItem,
+  getPantryItems,
+  updatePantryItem
 } from "../services/pantry.service"
 import { NewPantryItem, PantryItem } from "../types/pantry"
 
@@ -54,6 +55,14 @@ export const PantryProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     refreshItems()
   }, [refreshItems])
+
+  // Whenever the items change, schedule fresh expiry reminders
+  useEffect(() => {
+    if (loading) return
+    rescheduleExpiryReminders(items).catch((e) =>
+      console.warn("Could not schedule reminders", e)
+    )
+  }, [items, loading])
 
   const addItem = useCallback(
     async (item: NewPantryItem) => {
