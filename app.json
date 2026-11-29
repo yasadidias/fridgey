@@ -14,7 +14,7 @@
       "package": "com.yasadidias.fridgey",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#16A34A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -41,6 +41,13 @@
         "expo-notifications",
         {
           "color": "#16A34A"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Fridgey to use the camera to scan food barcodes.",
+          "recordAudioAndroid": false
         }
       ]
     ],
