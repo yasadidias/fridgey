@@ -4,6 +4,7 @@ import { useRouter } from "expo-router"
 import { useState } from "react"
 import {
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -12,6 +13,7 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useLoader } from "../hooks/useLoader"
+import { ScannedProduct } from "../services/product.service"
 import { PantryCategory } from "../types/pantry"
 import {
   formatDisplayDate,
@@ -19,6 +21,7 @@ import {
   parseISODate,
   toISODate
 } from "../utils/expiry"
+import BarcodeScanner from "./BarcodeScanner"
 import FormField from "./FormField"
 
 const CATEGORIES: { label: PantryCategory; emoji: string }[] = [
@@ -84,9 +87,21 @@ export default function ItemForm({
   const [showPicker, setShowPicker] = useState(false)
   const [notes, setNotes] = useState(initialValues?.notes ?? "")
   const [error, setError] = useState("")
+  const [scanning, setScanning] = useState(false)
+  const [filledFromScan, setFilledFromScan] = useState(false)
+
+  // The scan button is shown only when adding a new item
+  const isEditing = !!onDelete
 
   const selectedEmoji =
     CATEGORIES.find((c) => c.label === category)?.emoji ?? "📦"
+
+  const handleProduct = (product: ScannedProduct) => {
+    setName(product.name)
+    setCategory(product.category)
+    setFilledFromScan(true)
+    setScanning(false)
+  }
 
   const handleSubmit = async () => {
     if (!name.trim()) {
@@ -143,7 +158,7 @@ export default function ItemForm({
               <View className="ml-4 flex-1">
                 <Text className="text-2xl font-bold text-white">{title}</Text>
                 <Text className="text-green-100">
-                  {onDelete
+                  {isEditing
                     ? "Update the details"
                     : "Track a new item in your pantry"}
                 </Text>
@@ -154,6 +169,27 @@ export default function ItemForm({
 
           {/* Form card */}
           <View className="-mt-6 mx-6 rounded-3xl bg-white p-5 shadow-lg">
+            {!isEditing && (
+              <Pressable
+                className="mb-4 flex-row items-center justify-center rounded-2xl border border-dashed border-green-400 bg-green-50 py-3 active:bg-green-100"
+                onPress={() => setScanning(true)}
+              >
+                <Ionicons name="barcode-outline" size={22} color="#16A34A" />
+                <Text className="ml-2 font-semibold text-green-700">
+                  Scan barcode to autofill
+                </Text>
+              </Pressable>
+            )}
+
+            {filledFromScan && (
+              <View className="mb-3 flex-row items-center">
+                <Ionicons name="checkmark-circle" size={16} color="#16A34A" />
+                <Text className="ml-1 text-sm text-green-700">
+                  Filled from the barcode. Please check the details.
+                </Text>
+              </View>
+            )}
+
             <FormField
               label="Item name"
               icon="pricetag-outline"
@@ -291,6 +327,19 @@ export default function ItemForm({
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Barcode scanner (full screen popup) */}
+      <Modal
+        visible={scanning}
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={() => setScanning(false)}
+      >
+        <BarcodeScanner
+          onClose={() => setScanning(false)}
+          onProduct={handleProduct}
+        />
+      </Modal>
     </View>
   )
 }

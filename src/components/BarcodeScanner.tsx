@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons"
 import { CameraView, useCameraPermissions } from "expo-camera"
-import { useRouter } from "expo-router"
 import { useRef, useState } from "react"
 import {
     ActivityIndicator,
@@ -12,10 +11,17 @@ import {
     View
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { fetchProductByBarcode } from "../../services/product.service"
+import {
+    fetchProductByBarcode,
+    ScannedProduct
+} from "../services/product.service"
 
-export default function Scan() {
-  const router = useRouter()
+interface Props {
+  onClose: () => void
+  onProduct: (product: ScannedProduct) => void
+}
+
+export default function BarcodeScanner({ onClose, onProduct }: Props) {
   const insets = useSafeAreaInsets()
   const [permission, requestPermission] = useCameraPermissions()
   const [loading, setLoading] = useState(false)
@@ -35,10 +41,7 @@ export default function Scan() {
       const product = await fetchProductByBarcode(data)
 
       if (product) {
-        router.replace({
-          pathname: "/add-item",
-          params: { name: product.name, category: product.category }
-        })
+        onProduct(product)
         return
       }
 
@@ -47,7 +50,7 @@ export default function Scan() {
         `No product was found for barcode ${data}. You can enter the details yourself.`,
         [
           { text: "Scan again", onPress: scanAgain },
-          { text: "Enter manually", onPress: () => router.back() }
+          { text: "Enter manually", onPress: onClose }
         ],
         { cancelable: false }
       )
@@ -57,7 +60,7 @@ export default function Scan() {
         "Could not reach the product database. Please check your internet connection.",
         [
           { text: "Try again", onPress: scanAgain },
-          { text: "Enter manually", onPress: () => router.back() }
+          { text: "Enter manually", onPress: onClose }
         ],
         { cancelable: false }
       )
@@ -100,7 +103,7 @@ export default function Scan() {
             {permission.canAskAgain ? "Allow camera" : "Open settings"}
           </Text>
         </Pressable>
-        <Pressable className="mt-3 py-3" onPress={() => router.back()}>
+        <Pressable className="mt-3 py-3" onPress={onClose}>
           <Text className="font-semibold text-green-700">Go back</Text>
         </Pressable>
       </View>
@@ -126,7 +129,7 @@ export default function Scan() {
       >
         <Pressable
           className="h-11 w-11 items-center justify-center rounded-full bg-white active:opacity-80"
-          onPress={() => router.back()}
+          onPress={onClose}
         >
           <Ionicons name="arrow-back" size={22} color="#14532D" />
         </Pressable>
