@@ -8,54 +8,17 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
-  TextInputProps,
   View,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import FormField from "../../components/FormField"
 import { useLoader } from "../../hooks/useLoader"
 import { loginUser } from "../../services/auth.service"
 import { getAuthErrorMessage } from "../../utils/authErrors"
 
-type FieldProps = TextInputProps & {
-  label: string
-  icon: keyof typeof Ionicons.glyphMap
-  right?: React.ReactNode
-}
-
-function Field({ label, icon, right, ...props }: FieldProps) {
-  const [focused, setFocused] = useState(false)
-
-  return (
-    <View className="mb-4">
-      <Text className="mb-1 font-medium text-gray-700">{label}</Text>
-      <View
-        className={`flex-row items-center rounded-2xl border px-4 ${
-          focused ? "border-green-600 bg-white" : "border-gray-200 bg-gray-50"
-        }`}
-      >
-        <Ionicons
-          name={icon}
-          size={20}
-          color={focused ? "#16A34A" : "#9CA3AF"}
-        />
-        <TextInput
-          {...props}
-          className="flex-1 px-3 py-3 text-base text-gray-900"
-          placeholderTextColor="#9CA3AF"
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-        />
-        {right}
-      </View>
-    </View>
-  )
-}
-
 export default function Login() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
   const { showLoader, hideLoader } = useLoader()
   const insets = useSafeAreaInsets()
@@ -112,7 +75,7 @@ export default function Login() {
           </Text>
           <Text className="mb-6 text-gray-500">Log in to your account</Text>
 
-          <Field
+          <FormField
             label="Email"
             icon="mail-outline"
             placeholder="you@example.com"
@@ -122,22 +85,13 @@ export default function Login() {
             onChangeText={setEmail}
           />
 
-          <Field
+          <FormField
             label="Password"
             icon="lock-closed-outline"
             placeholder="••••••••"
-            secureTextEntry={!showPassword}
+            secureTextEntry
             value={password}
             onChangeText={setPassword}
-            right={
-              <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={10}>
-                <Ionicons
-                  name={showPassword ? "eye-off-outline" : "eye-outline"}
-                  size={20}
-                  color="#9CA3AF"
-                />
-              </Pressable>
-            }
           />
 
           {error !== "" && (

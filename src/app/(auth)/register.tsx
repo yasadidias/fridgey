@@ -1,14 +1,17 @@
+import { Ionicons } from "@expo/vector-icons"
 import { Link } from "expo-router"
 import { useState } from "react"
 import {
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    Text,
-    TextInput,
-    View
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
 } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import FormField from "../../components/FormField"
 import { useLoader } from "../../hooks/useLoader"
 import { registerUser } from "../../services/auth.service"
 import { getAuthErrorMessage } from "../../utils/authErrors"
@@ -19,6 +22,7 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("")
   const [error, setError] = useState("")
   const { showLoader, hideLoader } = useLoader()
+  const insets = useSafeAreaInsets()
 
   const handleRegister = async () => {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
@@ -51,71 +55,80 @@ export default function Register() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerClassName="flex-grow justify-center px-6 py-10"
+        contentContainerClassName="flex-grow"
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <View className="mb-8 items-center">
-          <View className="mb-4 h-20 w-20 items-center justify-center rounded-3xl bg-green-600">
-            <Text className="text-4xl">🥬</Text>
+        {/* Header */}
+        <View
+          className="items-center rounded-b-[40px] bg-green-600 pb-16"
+          style={{ paddingTop: insets.top + 24 }}
+        >
+          <View className="mb-3 h-28 w-28 items-center justify-center rounded-full bg-white shadow-lg">
+            <Image
+              source={require("../../../assets/images/splash-icon.png")}
+              style={{ width: 88, height: 88 }}
+              resizeMode="contain"
+            />
           </View>
-          <Text className="text-3xl font-bold text-green-900">Fridgey</Text>
-          <Text className="mt-1 text-base text-gray-500">
+          <Text className="text-3xl font-bold text-white">Fridgey</Text>
+          <Text className="mt-1 text-base text-green-100">
             Never let food go to waste
           </Text>
         </View>
 
-        <View className="rounded-3xl bg-white p-6 shadow-lg">
+        {/* Form card */}
+        <View className="-mt-8 mx-6 rounded-3xl bg-white p-6 shadow-lg">
           <Text className="mb-1 text-2xl font-bold text-gray-900">
             Create account
           </Text>
           <Text className="mb-6 text-gray-500">Start tracking your food</Text>
 
-          <Text className="mb-1 font-medium text-gray-700">Email</Text>
-          <TextInput
-            className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+          <FormField
+            label="Email"
+            icon="mail-outline"
             placeholder="you@example.com"
-            placeholderTextColor="#9CA3AF"
             keyboardType="email-address"
             autoCapitalize="none"
             value={email}
             onChangeText={setEmail}
           />
 
-          <Text className="mb-1 font-medium text-gray-700">Password</Text>
-          <TextInput
-            className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+          <FormField
+            label="Password"
+            icon="lock-closed-outline"
             placeholder="At least 6 characters"
-            placeholderTextColor="#9CA3AF"
             secureTextEntry
             value={password}
             onChangeText={setPassword}
           />
 
-          <Text className="mb-1 font-medium text-gray-700">
-            Confirm password
-          </Text>
-          <TextInput
-            className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+          <FormField
+            label="Confirm password"
+            icon="shield-checkmark-outline"
             placeholder="Repeat your password"
-            placeholderTextColor="#9CA3AF"
             secureTextEntry
             value={confirmPassword}
             onChangeText={setConfirmPassword}
           />
 
           {error !== "" && (
-            <Text className="mb-3 text-sm text-red-600">{error}</Text>
+            <View className="mb-4 flex-row items-center rounded-xl bg-red-50 p-3">
+              <Ionicons name="alert-circle" size={18} color="#DC2626" />
+              <Text className="ml-2 flex-1 text-sm text-red-600">{error}</Text>
+            </View>
           )}
 
           <Pressable
-            className="items-center rounded-2xl bg-green-600 py-4 active:bg-green-700"
+            className="flex-row items-center justify-center rounded-2xl bg-green-600 py-4 active:bg-green-700"
             onPress={handleRegister}
           >
-            <Text className="text-base font-bold text-white">Sign up</Text>
+            <Text className="mr-2 text-base font-bold text-white">Sign up</Text>
+            <Ionicons name="person-add-outline" size={18} color="#FFFFFF" />
           </Pressable>
         </View>
 
-        <Text className="mt-6 text-center text-gray-600">
+        <Text className="my-8 text-center text-gray-600">
           Already have an account?{" "}
           <Link href="/login" asChild>
             <Text className="font-bold text-green-700">Log in</Text>
