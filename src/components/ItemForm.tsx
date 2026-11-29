@@ -8,13 +8,18 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View
 } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useLoader } from "../hooks/useLoader"
 import { PantryCategory } from "../types/pantry"
-import { formatDisplayDate, parseISODate, toISODate } from "../utils/expiry"
+import {
+  formatDisplayDate,
+  getExpiryLabel,
+  parseISODate,
+  toISODate
+} from "../utils/expiry"
+import FormField from "./FormField"
 
 const CATEGORIES: { label: PantryCategory; emoji: string }[] = [
   { label: "Dairy", emoji: "🥛" },
@@ -25,6 +30,17 @@ const CATEGORIES: { label: PantryCategory; emoji: string }[] = [
   { label: "Drinks", emoji: "🧃" },
   { label: "Other", emoji: "📦" }
 ]
+
+const QUICK_DATES: { label: string; days: number }[] = [
+  { label: "Tomorrow", days: 1 },
+  { label: "3 days", days: 3 },
+  { label: "1 week", days: 7 },
+  { label: "2 weeks", days: 14 },
+  { label: "1 month", days: 30 }
+]
+
+const daysFromNow = (days: number) =>
+  new Date(Date.now() + days * 24 * 60 * 60 * 1000)
 
 export interface ItemFormValues {
   name: string
@@ -51,6 +67,7 @@ export default function ItemForm({
   onDelete
 }: Props) {
   const router = useRouter()
+  const insets = useSafeAreaInsets()
   const { showLoader, hideLoader } = useLoader()
 
   const [name, setName] = useState(initialValues?.name ?? "")
@@ -62,13 +79,14 @@ export default function ItemForm({
   )
   const [unit, setUnit] = useState(initialValues?.unit ?? "pcs")
   const [expiry, setExpiry] = useState(
-    initialValues
-      ? parseISODate(initialValues.expiryDate)
-      : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+    initialValues ? parseISODate(initialValues.expiryDate) : daysFromNow(7)
   )
   const [showPicker, setShowPicker] = useState(false)
   const [notes, setNotes] = useState(initialValues?.notes ?? "")
   const [error, setError] = useState("")
+
+  const selectedEmoji =
+    CATEGORIES.find((c) => c.label === category)?.emoji ?? "📦"
 
   const handleSubmit = async () => {
     if (!name.trim()) {
@@ -100,33 +118,46 @@ export default function ItemForm({
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-green-50">
+    <View className="flex-1 bg-green-50">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <View className="flex-row items-center px-4 py-3">
-          <Pressable
-            className="h-10 w-10 items-center justify-center rounded-full bg-white"
-            onPress={() => router.back()}
-          >
-            <Ionicons name="arrow-back" size={22} color="#14532D" />
-          </Pressable>
-          <Text className="ml-3 text-2xl font-bold text-green-900">
-            {title}
-          </Text>
-        </View>
-
         <ScrollView
-          contentContainerClassName="px-6 pb-10"
+          contentContainerClassName="pb-10"
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View className="rounded-3xl bg-white p-5 shadow-lg">
-            <Text className="mb-1 font-medium text-gray-700">Item name</Text>
-            <TextInput
-              className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+          {/* Header */}
+          <View
+            className="rounded-b-[32px] bg-green-600 px-6 pb-12"
+            style={{ paddingTop: insets.top + 12 }}
+          >
+            <View className="flex-row items-center">
+              <Pressable
+                className="h-11 w-11 items-center justify-center rounded-full bg-white active:opacity-80"
+                onPress={() => router.back()}
+              >
+                <Ionicons name="arrow-back" size={22} color="#14532D" />
+              </Pressable>
+              <View className="ml-4 flex-1">
+                <Text className="text-2xl font-bold text-white">{title}</Text>
+                <Text className="text-green-100">
+                  {onDelete
+                    ? "Update the details"
+                    : "Track a new item in your pantry"}
+                </Text>
+              </View>
+              <Text className="text-5xl">{selectedEmoji}</Text>
+            </View>
+          </View>
+
+          {/* Form card */}
+          <View className="-mt-6 mx-6 rounded-3xl bg-white p-5 shadow-lg">
+            <FormField
+              label="Item name"
+              icon="pricetag-outline"
               placeholder="e.g. Fresh milk"
-              placeholderTextColor="#9CA3AF"
               value={name}
               onChangeText={setName}
             />
@@ -139,40 +170,40 @@ export default function ItemForm({
                   <Pressable
                     key={c.label}
                     onPress={() => setCategory(c.label)}
-                    className={`rounded-full border px-4 py-2 ${
+                    className={`items-center rounded-2xl border px-3 py-2 ${
                       selected
-                        ? "border-green-600 bg-green-600"
+                        ? "border-green-600 bg-green-50"
                         : "border-gray-200 bg-gray-50"
                     }`}
                   >
+                    <Text className="text-2xl">{c.emoji}</Text>
                     <Text
-                      className={`font-medium ${
-                        selected ? "text-white" : "text-gray-700"
+                      className={`text-xs font-medium ${
+                        selected ? "text-green-700" : "text-gray-600"
                       }`}
                     >
-                      {c.emoji} {c.label}
+                      {c.label}
                     </Text>
                   </Pressable>
                 )
               })}
             </View>
 
-            <View className="mb-4 flex-row gap-3">
+            <View className="flex-row gap-3">
               <View className="flex-1">
-                <Text className="mb-1 font-medium text-gray-700">Quantity</Text>
-                <TextInput
-                  className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+                <FormField
+                  label="Quantity"
+                  icon="layers-outline"
                   keyboardType="numeric"
                   value={quantity}
                   onChangeText={setQuantity}
                 />
               </View>
               <View className="flex-1">
-                <Text className="mb-1 font-medium text-gray-700">Unit</Text>
-                <TextInput
-                  className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+                <FormField
+                  label="Unit"
+                  icon="scale-outline"
                   placeholder="pcs, kg, L"
-                  placeholderTextColor="#9CA3AF"
                   value={unit}
                   onChangeText={setUnit}
                 />
@@ -181,14 +212,32 @@ export default function ItemForm({
 
             <Text className="mb-1 font-medium text-gray-700">Expiry date</Text>
             <Pressable
-              className="mb-4 flex-row items-center justify-between rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3"
+              className="flex-row items-center rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3"
               onPress={() => setShowPicker(true)}
             >
-              <Text className="text-base text-gray-900">
+              <Ionicons name="calendar-outline" size={20} color="#16A34A" />
+              <Text className="ml-3 flex-1 text-base text-gray-900">
                 {formatDisplayDate(toISODate(expiry))}
               </Text>
-              <Ionicons name="calendar" size={20} color="#16A34A" />
+              <Ionicons name="chevron-down" size={18} color="#9CA3AF" />
             </Pressable>
+            <Text className="mb-2 mt-1 text-sm font-medium text-green-700">
+              {getExpiryLabel(toISODate(expiry))}
+            </Text>
+
+            <View className="mb-4 flex-row flex-wrap gap-2">
+              {QUICK_DATES.map((q) => (
+                <Pressable
+                  key={q.label}
+                  onPress={() => setExpiry(daysFromNow(q.days))}
+                  className="rounded-full border border-green-200 bg-green-50 px-3 py-1.5 active:bg-green-100"
+                >
+                  <Text className="text-sm font-medium text-green-700">
+                    {q.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
 
             {showPicker && (
               <DateTimePicker
@@ -201,36 +250,40 @@ export default function ItemForm({
               />
             )}
 
-            <Text className="mb-1 font-medium text-gray-700">
-              Notes (optional)
-            </Text>
-            <TextInput
-              className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900"
+            <FormField
+              label="Notes (optional)"
+              icon="document-text-outline"
               placeholder="e.g. Open on Friday"
-              placeholderTextColor="#9CA3AF"
               value={notes}
               onChangeText={setNotes}
             />
 
             {error !== "" && (
-              <Text className="mb-3 text-sm text-red-600">{error}</Text>
+              <View className="mb-4 flex-row items-center rounded-xl bg-red-50 p-3">
+                <Ionicons name="alert-circle" size={18} color="#DC2626" />
+                <Text className="ml-2 flex-1 text-sm text-red-600">
+                  {error}
+                </Text>
+              </View>
             )}
 
             <Pressable
-              className="items-center rounded-2xl bg-green-600 py-4 active:bg-green-700"
+              className="flex-row items-center justify-center rounded-2xl bg-green-600 py-4 active:bg-green-700"
               onPress={handleSubmit}
             >
-              <Text className="text-base font-bold text-white">
+              <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
+              <Text className="ml-2 text-base font-bold text-white">
                 {submitLabel}
               </Text>
             </Pressable>
 
             {onDelete && (
               <Pressable
-                className="mt-3 items-center rounded-2xl border border-red-200 bg-red-50 py-4 active:bg-red-100"
+                className="mt-3 flex-row items-center justify-center rounded-2xl border border-red-200 bg-red-50 py-4 active:bg-red-100"
                 onPress={onDelete}
               >
-                <Text className="text-base font-bold text-red-600">
+                <Ionicons name="trash-outline" size={20} color="#DC2626" />
+                <Text className="ml-2 text-base font-bold text-red-600">
                   Delete item
                 </Text>
               </Pressable>
@@ -238,6 +291,6 @@ export default function ItemForm({
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   )
 }
