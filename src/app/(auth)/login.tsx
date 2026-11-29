@@ -13,17 +13,19 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import FormField from "../../components/FormField"
 import { useLoader } from "../../hooks/useLoader"
-import { loginUser } from "../../services/auth.service"
+import { loginUser, resetPassword } from "../../services/auth.service"
 import { getAuthErrorMessage } from "../../utils/authErrors"
 
 export default function Login() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
+  const [info, setInfo] = useState("")
   const { showLoader, hideLoader } = useLoader()
   const insets = useSafeAreaInsets()
 
   const handleLogin = async () => {
+    setInfo("")
     if (!email.trim() || !password) {
       setError("Please enter your email and password")
       return
@@ -33,6 +35,27 @@ export default function Login() {
     try {
       showLoader()
       await loginUser(email.trim(), password)
+    } catch (e: any) {
+      setError(getAuthErrorMessage(e.code))
+    } finally {
+      hideLoader()
+    }
+  }
+
+  const handleForgotPassword = async () => {
+    setInfo("")
+    if (!email.trim()) {
+      setError("Enter your email above, then tap Forgot password")
+      return
+    }
+    setError("")
+
+    try {
+      showLoader()
+      await resetPassword(email.trim())
+      setInfo(
+        `Password reset link sent to ${email.trim()}. Check your inbox (and spam folder).`
+      )
     } catch (e: any) {
       setError(getAuthErrorMessage(e.code))
     } finally {
@@ -94,10 +117,27 @@ export default function Login() {
             onChangeText={setPassword}
           />
 
+          <Pressable
+            className="-mt-2 mb-4 self-end"
+            onPress={handleForgotPassword}
+            hitSlop={8}
+          >
+            <Text className="text-sm font-semibold text-green-700">
+              Forgot password?
+            </Text>
+          </Pressable>
+
           {error !== "" && (
             <View className="mb-4 flex-row items-center rounded-xl bg-red-50 p-3">
               <Ionicons name="alert-circle" size={18} color="#DC2626" />
               <Text className="ml-2 flex-1 text-sm text-red-600">{error}</Text>
+            </View>
+          )}
+
+          {info !== "" && (
+            <View className="mb-4 flex-row items-center rounded-xl bg-green-50 p-3">
+              <Ionicons name="checkmark-circle" size={18} color="#16A34A" />
+              <Text className="ml-2 flex-1 text-sm text-green-700">{info}</Text>
             </View>
           )}
 
