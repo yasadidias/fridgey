@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -11,7 +12,7 @@ import {
   TextInput,
   View
 } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import PantryItemCard from "../../../components/PantryItemCard"
 import { usePantry } from "../../../hooks/usePantry"
 import { ExpiryStatus, getExpiryStatus } from "../../../utils/expiry"
@@ -27,9 +28,23 @@ const FILTERS: { key: StatusFilter; label: string }[] = [
 
 export default function Pantry() {
   const router = useRouter()
+  const insets = useSafeAreaInsets()
   const { items, loading, refreshItems } = usePantry()
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<StatusFilter>("all")
+
+  const counts = useMemo(() => {
+    const c: Record<StatusFilter, number> = {
+      all: items.length,
+      fresh: 0,
+      soon: 0,
+      expired: 0
+    }
+    items.forEach((item) => {
+      c[getExpiryStatus(item.expiryDate)]++
+    })
+    return c
+  }, [items])
 
   const filteredItems = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -42,39 +57,54 @@ export default function Pantry() {
   }, [items, search, filter])
 
   return (
-    <SafeAreaView className="flex-1 bg-green-50" edges={["top"]}>
-      <View className="flex-row items-center justify-between px-6 pb-3 pt-4">
-        <View>
-          <Text className="text-3xl font-bold text-green-900">My Pantry</Text>
-          <Text className="text-gray-500">
-            {filteredItems.length} item{filteredItems.length === 1 ? "" : "s"}
-          </Text>
-        </View>
-        <Pressable
-          className="h-12 w-12 items-center justify-center rounded-full bg-green-600 active:bg-green-700"
-          onPress={() => router.push("/add-item")}
-        >
-          <Ionicons name="add" size={28} color="#FFFFFF" />
-        </Pressable>
-      </View>
-
-      <View className="mx-6 mb-3 flex-row items-center rounded-2xl bg-white px-4">
-        <Ionicons name="search" size={20} color="#9CA3AF" />
-        <TextInput
-          className="flex-1 px-3 py-3 text-base text-gray-900"
-          placeholder="Search items..."
-          placeholderTextColor="#9CA3AF"
-          value={search}
-          onChangeText={setSearch}
-        />
-        {search !== "" && (
-          <Pressable onPress={() => setSearch("")}>
-            <Ionicons name="close-circle" size={20} color="#9CA3AF" />
+    <View className="flex-1 bg-green-50">
+      {/* Header */}
+      <View
+        className="rounded-b-[32px] bg-green-600 px-6 pb-6"
+        style={{ paddingTop: insets.top + 8 }}
+      >
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center">
+            <Image
+              source={require("../../../../assets/images/splash-icon.png")}
+              style={{ width: 64, height: 64, marginRight: 8 }}
+              resizeMode="contain"
+            />
+            <View>
+              <Text className="text-3xl font-bold text-white">My Pantry</Text>
+              <Text className="text-green-100">
+                {filteredItems.length} item
+                {filteredItems.length === 1 ? "" : "s"}
+              </Text>
+            </View>
+          </View>
+          <Pressable
+            className="h-12 w-12 items-center justify-center rounded-full bg-white active:opacity-80"
+            onPress={() => router.push("/add-item")}
+          >
+            <Ionicons name="add" size={28} color="#16A34A" />
           </Pressable>
-        )}
+        </View>
+
+        <View className="mt-3 flex-row items-center rounded-2xl bg-white px-4">
+          <Ionicons name="search" size={20} color="#9CA3AF" />
+          <TextInput
+            className="flex-1 px-3 py-3 text-base text-gray-900"
+            placeholder="Search items..."
+            placeholderTextColor="#9CA3AF"
+            value={search}
+            onChangeText={setSearch}
+          />
+          {search !== "" && (
+            <Pressable onPress={() => setSearch("")} hitSlop={8}>
+              <Ionicons name="close-circle" size={20} color="#9CA3AF" />
+            </Pressable>
+          )}
+        </View>
       </View>
 
-      <View className="mb-3">
+      {/* Filter chips */}
+      <View className="my-3">
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -97,7 +127,7 @@ export default function Pantry() {
                     selected ? "text-white" : "text-gray-700"
                   }`}
                 >
-                  {f.label}
+                  {f.label} ({counts[f.key]})
                 </Text>
               </Pressable>
             )
@@ -107,13 +137,14 @@ export default function Pantry() {
 
       {loading && items.length === 0 ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2E7D4F" />
+          <ActivityIndicator size="large" color="#16A34A" />
         </View>
       ) : (
         <FlatList
           data={filteredItems}
           keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
             <PantryItemCard
               item={item}
@@ -122,7 +153,7 @@ export default function Pantry() {
               }
             />
           )}
-          contentContainerClassName="px-6 pb-6"
+          contentContainerClassName="px-6 pb-6 pt-1"
           refreshControl={
             <RefreshControl
               refreshing={loading}
@@ -132,8 +163,12 @@ export default function Pantry() {
           }
           ListEmptyComponent={
             items.length === 0 ? (
-              <View className="items-center pt-24">
-                <Text className="text-6xl">🧺</Text>
+              <View className="items-center pt-16">
+                <Image
+                  source={require("../../../../assets/images/splash-icon.png")}
+                  style={{ width: 140, height: 140 }}
+                  resizeMode="contain"
+                />
                 <Text className="mt-4 text-xl font-bold text-gray-800">
                   Your pantry is empty
                 </Text>
@@ -142,8 +177,10 @@ export default function Pantry() {
                 </Text>
               </View>
             ) : (
-              <View className="items-center pt-24">
-                <Text className="text-6xl">🔍</Text>
+              <View className="items-center pt-16">
+                <View className="h-20 w-20 items-center justify-center rounded-full bg-green-100">
+                  <Ionicons name="search" size={36} color="#16A34A" />
+                </View>
                 <Text className="mt-4 text-xl font-bold text-gray-800">
                   No items found
                 </Text>
@@ -155,6 +192,6 @@ export default function Pantry() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   )
 }
