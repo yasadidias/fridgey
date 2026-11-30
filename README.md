@@ -48,13 +48,17 @@ The ready-to-install Android APK is available on the **[Releases page](https://g
 
 ## 🖼️ Screenshots
 
-| Login | Home | Pantry |
-|-------|------|--------|
-| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Pantry](docs/screenshots/pantry.png) |
+| Login | Create account | Home |
+|:-----:|:--------------:|:----:|
+| <img src="docs/screenshots/login.jpg" width="240"> | <img src="docs/screenshots/register.jpg" width="240"> | <img src="docs/screenshots/home.jpg" width="240"> |
 
-| Add item | Barcode scan | Profile |
-|----------|--------------|---------|
-| ![Add item](docs/screenshots/add-item.png) | ![Scan](docs/screenshots/scan.png) | ![Profile](docs/screenshots/profile.png) |
+| My Pantry | Add item | Barcode autofill |
+|:---------:|:--------:|:----------------:|
+| <img src="docs/screenshots/pantry.jpg" width="240"> | <img src="docs/screenshots/add-item.jpg" width="240"> | <img src="docs/screenshots/barcode-autofill.jpg" width="240"> |
+
+| Profile | Log out | Expiry reminder (9:00 AM) |
+|:-------:|:-------:|:-------------------------:|
+| <img src="docs/screenshots/profile.jpg" width="240"> | <img src="docs/screenshots/logout.jpg" width="240"> | <img src="docs/screenshots/notification.jpg" width="240"> |
 
 ## 🧰 Tech Stack
 
@@ -76,6 +80,7 @@ The ready-to-install Android APK is available on the **[Releases page](https://g
 ```
 fridgey/
 ├── assets/                  # App icon, splash and images
+├── docs/screenshots/        # Screenshots used in this README
 ├── src/
 │   ├── app/                 # Screens (Expo Router)
 │   │   ├── (auth)/          # login, register
@@ -179,7 +184,7 @@ When the build finishes, EAS gives a link to download the `.apk` file. The `prev
 - Real Android phone (installed from the built APK)
 - Register, login, session persistence, forgot password
 - Add, edit, delete, search and filter
-- Test notification and scheduled reminders
+- Test notification and the scheduled 9:00 AM expiry reminder
 - Barcode scan with camera permission
 
 ## 🙏 Credits
