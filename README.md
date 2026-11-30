@@ -129,17 +129,26 @@ The Firebase web configuration is already included in `src/services/firebase.ts`
 3. **Firestore Database:** create a database.
 4. **Project settings → Your apps:** add a **Web app** and copy its config values.
 5. Replace the values inside `firebaseConfig` in `src/services/firebase.ts` with your own.
-6. In **Firestore → Rules**, allow each user to access only their own items. For example:
+6. In **Firestore → Rules**, allow each user to access only their own items:
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
     match /pantryItems/{itemId} {
-      allow read, update, delete: if request.auth != null
-                                  && request.auth.uid == resource.data.userId;
+      allow read: if request.auth != null
+                  && resource.data.userId == request.auth.uid;
+
       allow create: if request.auth != null
-                    && request.auth.uid == request.resource.data.userId;
+                    && request.resource.data.userId == request.auth.uid;
+
+      allow update: if request.auth != null
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid;
+
+      allow delete: if request.auth != null
+                    && resource.data.userId == request.auth.uid;
     }
   }
 }
