@@ -7,7 +7,9 @@ Fridgey is an Android mobile app that helps you keep track of the food in your f
 
 ## 📲 Download the APK
 
-The ready-to-install Android APK is available on the **[Releases page](https://github.com/yasadidias/fridgey/releases)**.
+The ready-to-install Android APK is available on the **[Releases page](https://github.com/yasadidias/fridgey/releases/tag/v1.0.0)**.
+
+**Direct download:** [fridgey.apk](https://github.com/yasadidias/fridgey/releases/download/v1.0.0/fridgey.apk) (about 123 MB)
 
 1. Open the latest release on your Android phone and download `fridgey.apk`.
 2. If Android asks, allow your browser to *install unknown apps*.
