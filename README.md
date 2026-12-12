@@ -1,5 +1,9 @@
 # 🥬 Fridgey – Fridge & Pantry Tracker
 
+<p align="center">
+  <img src="assets/images/icon.png" alt="Fridgey logo" width="140">
+</p>
+
 Fridgey is an Android mobile app that helps you keep track of the food in your fridge and pantry, so nothing goes to waste. Add items with an expiry date, see what needs to be used first, and get a reminder notification before it expires. You can even scan a product's barcode to fill in the details automatically.
 
 > Final coursework project for **ITS 2127 – Advanced Mobile Developer**, Graduate Diploma in Software Engineering.
