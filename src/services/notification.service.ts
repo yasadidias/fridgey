@@ -15,8 +15,8 @@ Notifications.setNotificationHandler({
   })
 })
 
-// Android needs a notification channel. If creating it fails we continue
-// without it so that the app never crashes because of notifications.
+
+
 const ensureChannel = async () => {
   if (Platform.OS !== "android" || channelReady) return
   try {
@@ -44,7 +44,7 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
   return status === "granted"
 }
 
-// 9:00 AM, some days before the expiry date
+
 const reminderTime = (expiry: Date, daysBefore: number) =>
   new Date(
     expiry.getFullYear(),
@@ -55,7 +55,7 @@ const reminderTime = (expiry: Date, daysBefore: number) =>
     0
   )
 
-// Cancel everything and schedule fresh reminders for all items
+
 export const rescheduleExpiryReminders = async (items: PantryItem[]) => {
   const granted = await requestNotificationPermission()
   if (!granted) return
@@ -95,7 +95,7 @@ export const rescheduleExpiryReminders = async (items: PantryItem[]) => {
   }
 }
 
-// For testing: shows a notification after 5 seconds
+
 export const sendTestNotification = async (): Promise<boolean> => {
   const granted = await requestNotificationPermission()
   if (!granted) return false

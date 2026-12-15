@@ -1,6 +1,6 @@
 export type ExpiryStatus = "expired" | "soon" | "fresh"
 
-// Date -> "YYYY-MM-DD"
+
 export const toISODate = (date: Date): string => {
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, "0")
@@ -8,13 +8,13 @@ export const toISODate = (date: Date): string => {
   return `${y}-${m}-${d}`
 }
 
-// "YYYY-MM-DD" -> Date
+
 export const parseISODate = (iso: string): Date => {
   const [y, m, d] = iso.split("-").map(Number)
   return new Date(y, m - 1, d)
 }
 
-// How many days until expiry (negative = already expired)
+
 export const getDaysLeft = (expiryDate: string): number => {
   const today = new Date()
   today.setHours(0, 0, 0, 0)

@@ -25,7 +25,7 @@ export default function BarcodeScanner({ onClose, onProduct }: Props) {
   const insets = useSafeAreaInsets()
   const [permission, requestPermission] = useCameraPermissions()
   const [loading, setLoading] = useState(false)
-  // Stops the camera from firing many times for the same barcode
+  
   const busy = useRef(false)
 
   const scanAgain = () => {
@@ -69,7 +69,7 @@ export default function BarcodeScanner({ onClose, onProduct }: Props) {
     }
   }
 
-  // 1) Still checking the permission
+ 
   if (!permission) {
     return (
       <View className="flex-1 items-center justify-center bg-green-50">
@@ -78,7 +78,7 @@ export default function BarcodeScanner({ onClose, onProduct }: Props) {
     )
   }
 
-  // 2) Permission not granted yet
+ 
   if (!permission.granted) {
     return (
       <View className="flex-1 items-center justify-center bg-green-50 px-8">
@@ -110,7 +110,7 @@ export default function BarcodeScanner({ onClose, onProduct }: Props) {
     )
   }
 
-  // 3) Camera ready
+  
   return (
     <View className="flex-1 bg-black">
       <CameraView

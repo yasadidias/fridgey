@@ -1,6 +1,6 @@
 import { PantryCategory } from "../types/pantry"
 
-// Open Food Facts: free, open database of food products
+
 // Docs: https://openfoodfacts.github.io/openfoodfacts-server/api/
 const BASE_URL = "https://world.openfoodfacts.org/api/v2/product"
 
@@ -10,8 +10,8 @@ export interface ScannedProduct {
   category: PantryCategory
 }
 
-// Words found in Open Food Facts category tags -> our pantry categories.
-// The order matters: the first matching category wins.
+
+
 const CATEGORY_KEYWORDS: { category: PantryCategory; words: string[] }[] = [
   {
     category: "Dairy",
@@ -41,18 +41,14 @@ const guessCategory = (tags: string[] = []): PantryCategory => {
   return match ? match.category : "Other"
 }
 
-/**
- * Looks up a product by its barcode.
- * Returns null when the product is not in the database.
- * Throws when the network request fails.
- */
+
 export const fetchProductByBarcode = async (
   barcode: string
 ): Promise<ScannedProduct | null> => {
   const code = barcode.replace(/\D/g, "")
   if (!code) return null
 
-  // Stop waiting after 10 seconds
+  
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 10000)
 
@@ -77,7 +73,7 @@ export const fetchProductByBarcode = async (
     const productName: string = (product.product_name ?? "").trim()
     const brand: string = (product.brands ?? "").split(",")[0].trim()
 
-    // Add the brand in front of the name if the name does not contain it
+    
     let name = productName
     if (brand && !productName.toLowerCase().includes(brand.toLowerCase())) {
       name = `${brand} ${productName}`.trim()

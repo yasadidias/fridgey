@@ -20,14 +20,14 @@ const firebaseConfig = {
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig)
 
-// Keep the user logged in even after the app is closed
+
 let auth: Auth
 try {
   auth = initializeAuth(app, {
     persistence: getReactNativePersistence(ReactNativeAsyncStorage)
   })
 } catch (e) {
-  // Already initialized (happens during fast refresh)
+ 
   auth = getAuth(app)
 }
 

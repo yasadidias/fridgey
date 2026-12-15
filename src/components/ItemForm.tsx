@@ -90,7 +90,7 @@ export default function ItemForm({
   const [scanning, setScanning] = useState(false)
   const [filledFromScan, setFilledFromScan] = useState(false)
 
-  // The scan button is shown only when adding a new item
+  
   const isEditing = !!onDelete
 
   const selectedEmoji =

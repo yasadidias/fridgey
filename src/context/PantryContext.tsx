@@ -56,7 +56,7 @@ export const PantryProvider = ({ children }: { children: ReactNode }) => {
     refreshItems()
   }, [refreshItems])
 
-  // Whenever the items change, schedule fresh expiry reminders
+  
   useEffect(() => {
     if (loading) return
     rescheduleExpiryReminders(items).catch((e) =>

@@ -64,7 +64,7 @@ export default function Home() {
     return { fresh, soon, expired }
   }, [items])
 
-  // items are already sorted by expiry date (soonest first)
+  
   const useFirst = useMemo(
     () =>
       items
